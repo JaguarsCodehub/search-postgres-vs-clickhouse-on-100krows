@@ -1,0 +1,20 @@
+{
+  "name": "search-db-comparison",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "PostgreSQL vs ClickHouse search performance comparison",
+  "scripts": {
+    "dev": "node src/api/server.js",
+    "seed:pg": "node src/api/server.js seed",
+    "seed:clickhouse": "node src/scripts/clickhouse-seed.js",
+    "benchmark:pg": "node src/benchmark/benchmark.js",
+    "benchmark:clickhouse": "node src/benchmark/benchmark-clickhouse.js",
+    "compare": "node src/benchmark/compare.js"
+  },
+  "dependencies": {
+    "@mistralai/mistralai": "^2.4.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "pg": "^8.11.3"
+  }
+}
