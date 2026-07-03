@@ -1,8 +1,15 @@
 import http from 'http';
+import https from 'https';
+import 'dotenv/config';
 
-// ClickHouse HTTP API (default port 8123)
-const CLICKHOUSE_HOST = 'localhost';
-const CLICKHOUSE_PORT = 8123;
+// ClickHouse Configuration
+const CLICKHOUSE_PROTOCOL = process.env.CLICKHOUSE_PROTOCOL || 'http';
+const CLICKHOUSE_HOST = process.env.CLICKHOUSE_HOST || 'localhost';
+const CLICKHOUSE_PORT = process.env.CLICKHOUSE_PORT || 8123;
+const CLICKHOUSE_USER = process.env.CLICKHOUSE_USER || 'default';
+const CLICKHOUSE_PASSWORD = process.env.CLICKHOUSE_PASSWORD || '';
+
+const httpClient = CLICKHOUSE_PROTOCOL === 'https' ? https : http;
 
 function queryClickHouse(sql) {
   return new Promise((resolve, reject) => {
@@ -11,8 +18,19 @@ function queryClickHouse(sql) {
 
     const startTime = Date.now();
 
-    const req = http.get(
-      `http://${CLICKHOUSE_HOST}:${CLICKHOUSE_PORT}${path}`,
+    const options = {
+      host: CLICKHOUSE_HOST,
+      port: CLICKHOUSE_PORT,
+      path: path,
+      method: 'GET',
+      headers: {
+        'X-ClickHouse-User': CLICKHOUSE_USER,
+        'X-ClickHouse-Key': CLICKHOUSE_PASSWORD,
+      }
+    };
+
+    const req = httpClient.request(
+      options,
       (res) => {
         let data = '';
 

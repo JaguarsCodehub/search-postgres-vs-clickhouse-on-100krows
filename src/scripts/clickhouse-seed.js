@@ -1,9 +1,16 @@
 import http from 'http';
+import https from 'https';
 import { Mistral } from '@mistralai/mistralai';
 import fs from 'fs';
+import 'dotenv/config';
 
-const CLICKHOUSE_HOST = 'localhost';
-const CLICKHOUSE_PORT = 8123;
+const CLICKHOUSE_PROTOCOL = process.env.CLICKHOUSE_PROTOCOL || 'http';
+const CLICKHOUSE_HOST = process.env.CLICKHOUSE_HOST || 'localhost';
+const CLICKHOUSE_PORT = process.env.CLICKHOUSE_PORT || 8123;
+const CLICKHOUSE_USER = process.env.CLICKHOUSE_USER || 'default';
+const CLICKHOUSE_PASSWORD = process.env.CLICKHOUSE_PASSWORD || '';
+
+const httpClient = CLICKHOUSE_PROTOCOL === 'https' ? https : http;
 
 const client = new Mistral({ apiKey: 'lmXZoJDompah53sZFcafcSMAMUlsU8rW' });
 
@@ -12,8 +19,19 @@ function queryClickHouse(sql) {
     const query = encodeURIComponent(sql);
     const path = `/?query=${query}`;
 
-    const req = http.get(
-      `http://${CLICKHOUSE_HOST}:${CLICKHOUSE_PORT}${path}`,
+    const options = {
+      host: CLICKHOUSE_HOST,
+      port: CLICKHOUSE_PORT,
+      path: path,
+      method: 'GET',
+      headers: {
+        'X-ClickHouse-User': CLICKHOUSE_USER,
+        'X-ClickHouse-Key': CLICKHOUSE_PASSWORD,
+      }
+    };
+
+    const req = httpClient.request(
+      options,
       (res) => {
         let data = '';
 
@@ -120,12 +138,16 @@ async function seedClickHouse() {
       const query = encodeURIComponent('INSERT INTO products FORMAT TabSeparated');
       const path = `/?query=${query}`;
 
-      const req = http.request(
+      const req = httpClient.request(
         {
           host: CLICKHOUSE_HOST,
           port: CLICKHOUSE_PORT,
           path: path,
           method: 'POST',
+          headers: {
+            'X-ClickHouse-User': CLICKHOUSE_USER,
+            'X-ClickHouse-Key': CLICKHOUSE_PASSWORD,
+          }
         },
         (res) => {
           let data = '';
